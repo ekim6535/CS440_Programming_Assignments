@@ -1,0 +1,64 @@
+#!/bin/bash -l
+#runs chess training as one long batch job on the SCC
+#submit it from the folder that has chess.srcs, lib and src (your ekim6535 folder):
+#    qsub train_chess.qsub
+#the job stops after 12 hours, just submit it again, it picks up from the newest checkpoint by itself
+
+#CHANGE -P to the same project you pick for your desktop sessions
+#$ -P cs440
+#$ -N chess_train
+#number of cores, games play this many at a time
+#BU recommends 1-4, 8, 16, 28 or 36, other numbers can wait longer in the queue
+#8 cores and 12 hours starts much faster than bigger jobs (from piazza)
+#$ -pe omp 16
+#max run time (hh:mm:ss)
+#$ -l h_rt=12:00:00
+#merge errors into the output file (named chess_train.o<job id>)
+#$ -j y
+#put the output file in the folder qsub was called in instead of your home folder
+#$ -cwd
+#stockfish was built for these cpu types only (from the stockfish piazza post)
+#$ -l cpu_arch="cascadelake|icelake|sapphirerapids|emeraldrapids|graniterapids|genoa|turin"
+
+#run from the folder qsub was called in
+cd "$SGE_O_WORKDIR"
+
+#run `module avail java` if this fails and pick 17 or newer
+module load java/21
+#stockfish needs gcc loaded to run
+module load gcc
+export STOCKFISH_PATH=/projectnb/cs440/materials/chess/Stockfish-sf_19/src/stockfish
+
+javac -cp "./lib/*:." @chess.srcs || exit 1
+#params_v2 = the new network with fixed starting weights (old checkpoints stay in params/)
+#starts from params_v2/qFunction300.model, the head start network made on the mac
+PARAMS_DIR=params_v2
+mkdir -p $PARAMS_DIR
+
+#find the newest checkpoint (if any) and resume from it
+#only look at the file names, the folder name has a 2 in it
+LAST=$(ls $PARAMS_DIR 2>/dev/null | grep '^qFunction[0-9]*\.model$' | sed 's/[^0-9]//g' | sort -n | tail -1)
+RESUME_ARGS=""
+if [ -n "$LAST" ]; then
+    RESUME_ARGS="-i $PARAMS_DIR/qFunction$LAST.model --outOffset $((LAST + 1))"
+    echo "resuming from $PARAMS_DIR/qFunction$LAST.model"
+fi
+
+#pin the job to exactly NSLOTS cpus so the stockfish processes cant push it over its core limit
+#(jobs get killed for using more cores than requested, fix from piazza endorsed by the instructor)
+TOTAL_CPUS=$(grep -c "^processor" /proc/cpuinfo 2>/dev/null || echo 1)
+CPU_LIST=$(seq 0 $((TOTAL_CPUS-1)) | shuf | head -n "$NSLOTS" | paste -sd, -)
+
+#-t/-v are multiples of the core count so no cores sit idle
+#play 2 fewer games at once than cores so stockfish has cpu to think
+taskset -c "$CPU_LIST" java -Xmx8g -cp "./lib/*:." src.pas.chess.ParallelTrain \
+    -x 100000 \
+    -t $((NSLOTS * 4)) -v $NSLOTS \
+    -j $((NSLOTS - 2)) \
+    -mT 1000 \
+    -d adam -n 1e-4 \
+    -mX 50000 -bs 128 \
+    -o ./$PARAMS_DIR/qFunction \
+    $RESUME_ARGS \
+    | tee -a train_v2.log
+

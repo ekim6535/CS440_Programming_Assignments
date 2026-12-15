@@ -1,0 +1,43 @@
+#!/bin/bash -l
+#tests a checkpoint against Dumb, Raul and Progszach at the real 6 second thinking time
+#submit from your ekim6535 folder (same one as train_chess.qsub):
+#    qsub eval_chess.qsub params/qFunction1200.model
+#first arg = model file, second arg = ThinkingTimePercentage (default 0.85)
+#third arg = grader (default, just the network like the autograder) or agent (your full ChessAgent)
+#results go in chess_eval.o<job id>, or check eval.log
+
+#$ -P cs440
+#$ -N chess_eval
+#$ -pe omp 8
+#$ -l h_rt=04:00:00
+#$ -j y
+#$ -cwd
+#stockfish was built for these cpu types only (from the stockfish piazza post)
+#$ -l cpu_arch="cascadelake|icelake|sapphirerapids|emeraldrapids|graniterapids|genoa|turin"
+
+cd "$SGE_O_WORKDIR"
+module load java/21
+module load gcc
+export STOCKFISH_PATH=/projectnb/cs440/materials/chess/Stockfish-sf_19/src/stockfish
+
+MODEL=${1:-params.model}
+PCT=${2:-0.85}
+MODE=${3:-grader}
+#games per opponent, half as white half as black
+GAMES=6
+#below the core count so the agents dont slow each other down
+THREADS=6
+
+#build a separate copy so the training job's code is never touched
+rm -rf evalwork && mkdir -p evalwork
+cp -r src evaltools chess.srcs evalwork/
+sed -i "s/withThinkingTimePercentage([0-9.]*)/withThinkingTimePercentage($PCT)/" evalwork/src/pas/chess/agents/ChessAgent.java
+grep -n "withThinkingTimePercentage" evalwork/src/pas/chess/agents/ChessAgent.java
+cd evalwork
+javac -d build -cp "../lib/*:." @chess.srcs evaltools/EvalSixSec.java || exit 1
+echo "testing $MODEL mode=$MODE ThinkingTimePercentage=$PCT" | tee -a ../eval.log
+#pin to the requested cpus so stockfish cant push the job over its core limit
+TOTAL_CPUS=$(grep -c "^processor" /proc/cpuinfo 2>/dev/null || echo 1)
+CPU_LIST=$(seq 0 $((TOTAL_CPUS-1)) | shuf | head -n "$NSLOTS" | paste -sd, -)
+taskset -c "$CPU_LIST" java -Xmx8g -cp "../lib/*:build" evaltools.EvalSixSec "../$MODEL" $GAMES $THREADS 6000 Stockfish,Dumb,Raul,Progszach $MODE \
+    | grep -E "Agent:|took|model=|TIMEOUT" | tee -a ../eval.log
