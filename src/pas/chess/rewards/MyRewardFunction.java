@@ -28,9 +28,6 @@ public class MyRewardFunction extends RewardFunction<Action> {
     //always from white's perspective and then getPlayerPerspective will flip it for black
     @Override
     public double getStateReward(final Integer winningPlayerIdx) {
-        // TODO: measure a more meaningful reward. Must be within the bounds above (and you should change these)
-        //       bounds if you want to return probabilities. I left them as utilities so you can see what the
-        //       terminal utilities I have chosen for chess are (-100 for a loss, +100 for a win, and 0 for a tie).
         //null means draw, check this first or comparing null to 0 throws NullPointerException
         if (winningPlayerIdx == null) {
             return 0.5;

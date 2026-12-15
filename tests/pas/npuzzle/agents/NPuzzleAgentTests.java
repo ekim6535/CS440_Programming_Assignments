@@ -37,8 +37,6 @@ public class NPuzzleAgentTests extends Object {
     public void testConstructor() {
         NPuzzleAgent agent = new NPuzzleAgent();
 
-        // TODO: inspect fields?
-
         assertNotNull(agent);
     }
 

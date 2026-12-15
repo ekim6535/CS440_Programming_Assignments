@@ -33,10 +33,6 @@ public class AStarPlanner implements Planner {
     public Heuristic getHeuristic() { return this.heuristic; }
 
     public Path<Vertex> plan(final Vertex src, final Collection<Vertex> dsts) {
-        // TODO: use the A* algorithm to find the shortest path from 'src' to the closest vertex in 'dsts'.
-        //       Specifically (see the documentation for Planner::plan for more details), if there are n vertices
-        //       in 'dsts' then the path your return from this method should be the smallest of the n shortest paths
-        //       (one shortest path from 'src' per vertex in 'dsts').
         final Set<Vertex> goals = new HashSet<>(dsts);
         //Priority queue that returns the path with lowest f value. 
         final PriorityQueue<Path<Vertex>> frontier = new PriorityQueue<>((a,b) -> {
@@ -97,10 +93,6 @@ public class AStarPlanner implements Planner {
     }
 
     public Queue<Edge> toEdges(final Path<Vertex> path) {
-        // TODO: convert the Path of vertices into an executable queue of actions.
-        //       Specifically (see the documentation for Planner::toEdges and the Path datatype), the queue of actions
-        //       you return should, if executed in the order defined by the queue (e.g. iterating over the queue)
-        //       take one from the source of the path to the destination of that path.
         LinkedList<Edge> edges = new LinkedList<>();
         Path<Vertex> current = path;
         //walk from goal back to start to get path in correct order

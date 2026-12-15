@@ -65,7 +65,6 @@ public class NPuzzleAgent implements Agent {
         @Override
         public double getValue(final Vertex v, final Vertex dst) {
             double value = 0.0;
-            // TODO: come up with a heuristic value! Right now this is just Dijkstra!
             return value;
         }
     }
@@ -117,15 +116,6 @@ public class NPuzzleAgent implements Agent {
 
     @Override
     public Action getAction(final GameView game) {
-        /**
-         * TODO: if you already have a plan cached, the action at the beginning of the plan should be
-         *       a sane action to make in that game (e.g., if we look at the coordinate + direction in the action
-         *       there should be a non-empty tile at that coord and the empty tile should be at the coordinate
-         *       we would get if we went in the specified direction from the non-empty coordinate).
-         *
-         *       If this is a sane move to do then do it! If not something likely went wrong and you should replan??
-         */
-
         if(!this.hasCachedPlan() || !game.getAvailableActions().contains(this.getPlan().peek())){
             this.makePlan(game);
         }

@@ -67,8 +67,6 @@ public class AStarPlannerTests extends Object {
     public void testConstructor() {
         AStarPlanner planner = new AStarPlanner(new NoHeuristic());
 
-        // TODO: inspect fields?
-
         assertNotNull(planner);
     }
 

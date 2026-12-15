@@ -63,11 +63,6 @@ public class UCTAgent extends ATPZSMCTSAgent<ATPZSQNode> {
      */
     @Override
     public ATPZSQNode selectArtificialLeaf(final ATPZSQNode rootNode) {
-        // TODO: choose an artificial leaf node in the tree! Remember that whenever you arrive at a nonterminal
-        //       who'se action set has yet to be fully visited, you are required to choose that node! If you
-        //       encounter a nonterminal in your walk who'se action set has been enumerated you should choose
-        //       a child who'se "worth it score" (defined by the Upper-Confidence Bound) is maximized.
-
         //Exploration Constant that is multiplied by 100 to match utility of +100 or -100 
         final double C = 100 * Math.sqrt(.8);
         // Start at root node
@@ -115,10 +110,6 @@ public class UCTAgent extends ATPZSMCTSAgent<ATPZSQNode> {
      */
     @Override
     public ATPZSQNode chooseChild(final ATPZSQNode artificialLeafNode) {
-        // TODO: choose a child node from the leaf node. Since there is at least one action that has yet to be
-        //       explored in order for this node to have been picked as the artificial leaf node than you need
-        //       to choose one of the unexplored actions!
-
         //another base case: if node is terminal, rollout will read the utility from node directly
         if (artificialLeafNode.isTerminal()) {
             return artificialLeafNode;
@@ -156,11 +147,6 @@ public class UCTAgent extends ATPZSMCTSAgent<ATPZSQNode> {
      */
     @Override
     public double getRolloutOutcome(final ATPZSQNode leafNode) {
-        // TODO: perform a rollout to sample an outcome from the true leaves under this node and return its utility.
-        //       remember that if this node is terminal you can just ask the utility function otherwise you need
-        //       to perform a full rollout (by playing the game until completion). See
-        //       {@link ATPZSMCTSAgent}'s documentation on this.
-        
         //find root node and current team
         Node root = leafNode;
         while (true) {
@@ -215,9 +201,6 @@ public class UCTAgent extends ATPZSMCTSAgent<ATPZSQNode> {
      */
     @Override
     public void backupStatistics(final ATPZSQNode leafNode, double rolloutOutcomeUtility) {
-        // TODO: walk back up the path from your new leaf to the root updating statistics for each node in the path
-        //       on the way. See {@link ATPZSMCTSAgent}'s documentation on this.
-        
         Action first = this.firstRolloutAction;
         this.firstRolloutAction = null;
         //terminal nodes know their exact utility
@@ -257,9 +240,6 @@ public class UCTAgent extends ATPZSMCTSAgent<ATPZSQNode> {
      */
     @Override
     public ATPZSQNode treeSearch(final ATPZSQNode rootNode) {
-        // TODO: as the javadoc string says, perform the four steps of MCTS until you run out of resources.
-        //       Make sure you return the best child of the root for you!
-        
         //stop at 80% of time budget so we have time to pick the move
         long deadline = System.currentTimeMillis() + (long) (this.getMaxThiningTimeInMs() * .8);
         //MCTS steps

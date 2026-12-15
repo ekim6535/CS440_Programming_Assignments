@@ -139,7 +139,6 @@ public class ChessAgent extends Object implements Agent {
 
         @Override
         public double getPlayerPerspective(final Matrix yHat, final int playerIdx) throws Exception {
-            // TODO: convert the prediction of your model into something useable for the requested player
             //model output is probability that white wins
             double pWhiteWins = yHat.item();
 

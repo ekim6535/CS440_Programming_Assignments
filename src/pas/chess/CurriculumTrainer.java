@@ -229,8 +229,6 @@ public class CurriculumTrainer implements Trainer {
      */
     @Override
     public void fit(final Dataset dataset) throws Exception {
-        // TODO: fit your model on the provide dataset!
-        // Here is an example of how you might want to do this.
         for(int epochIdx = 0; epochIdx < this.getConfig().numUpdates(); ++epochIdx) {
 
             // don't forget to shuffle your data! You don't want your neural network to accidentally pick
