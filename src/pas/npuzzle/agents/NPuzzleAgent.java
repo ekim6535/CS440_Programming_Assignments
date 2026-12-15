@@ -64,7 +64,24 @@ public class NPuzzleAgent implements Agent {
          */
         @Override
         public double getValue(final Vertex v, final Vertex dst) {
+            //only n-puzzle game states have boards to compare, anything else gets no guess
+            if(!(v instanceof GameView) || !(dst instanceof GameView)) {
+                return 0.0;
+            }
+            final BoardView current = ((GameView)v).getBoard();
+            final BoardView goal = ((GameView)dst).getBoard();
+
+            //manhattan distance: sum of how many rows + columns each tile is away from its goal square
+            //every move slides one tile one square and costs 1, so this never overestimates (admissible)
+            //and changes by at most 1 per move (consistent)
             double value = 0.0;
+            for(int tile = current.minTileValue(); tile <= current.maxTileValue(); ++tile) {
+                //the empty tile isn't a real piece, counting it could overestimate
+                if(tile == BoardView.emptyTileValue()) {
+                    continue;
+                }
+                value += current.getCoordOf(tile).manhattanDist(goal.getCoordOf(tile));
+            }
             return value;
         }
     }
