@@ -1,7 +1,18 @@
-CS440 is a course that introduces AI search and machine learning in a game context. Students used their knowledge of machine learning, which was gained throughout the course, to create agents 
-that could play games. The three main programming assignments that we were given involved the n-puzzle game, hex, and chess. The n-puzzle game used A*, a heuristic based search algorithm to 
-view current states and heuristics of remaining costs to calculate shortest paths to a sorted n-puzzle board. The hex game used a monte-carlo tree search using UCT (Upper Confidence bounds 
-applied to Trees), performing many rollouts for each current state and using stored stats of rollouts to choose next moves. The Exploration/Exploitation tradeoff was vital in this project.
-Finally, for chess, I combined reinforcement learning (to train the agent using previous games) with a neural network (a feedforward network with a sigmoid output that told us the 
-probability of winning), an alpha beta search (the learned network scored positions using an alpha beta search), and a knowledge of chess principles (i.e. take control of the center, keep 
-knights centered, advance pawns, don't lose high value pieces). 
+CS440 is a course that introduces AI search and machine learning in a game
+  context. Students used the search and machine learning techniques taught
+  throughout the course to create agents that could play games. The three main
+  programming assignments that we were given involved the n-puzzle game, hex,
+  and chess. The n-puzzle game used A*, a search algorithm that expands board 
+  states in order of the cost so far plus a heuristic estimate of the remaining 
+  cost, to find the shortest path to a solved n-puzzle board. The hex game used 
+  a Monte Carlo tree search using UCT (Upper Confidence bounds applied to 
+  Trees), performing many rollouts from the current state and using the stored 
+  stats of those rollouts to choose the next move. The exploration/exploitation 
+  tradeoff was vital in this project. Finally, for chess, I combined 
+  reinforcement learning (training the agent on positions from games of 
+  self-play and games against Stockfish, stored in a replay buffer) with a 
+  neural network (a feedforward network with a sigmoid output that predicts the 
+  probability of white winning), an alpha-beta search (which uses the learned 
+  network to score positions), and knowledge of chess principles (hand-built 
+  features fed into the network, such as center control, knight placement, pawn 
+  advancement, and material so high-value pieces aren't lost).
